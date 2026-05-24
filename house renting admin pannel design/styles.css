@@ -1,0 +1,291 @@
+ /* CSS Variables */
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #6a8eff;
+            --success-color: #06d6a0;
+            --danger-color: #ef476f;
+            --warning-color: #ffd166;
+            --dark-color: #1a1a2e;
+            --gray-color: #6c757d;
+            --light-color: #f8f9fa;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Login Container Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url(images/background-image-2.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(202, 201, 201, 0.05);
+            backdrop-filter: blur(18px);
+            border-radius: 6em;
+            height: auto;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.5), 
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            width: 100%;
+            transform: scale(0);
+            max-width: 400px;
+            padding: 30px;
+            border: 1px solid rgba(195, 195, 195, 0.9);
+            transition: transform 1s ease;
+        }
+
+        .login-card-animated {
+            transform: scale(1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .login-logo i {
+            color: var(--primary-color);
+        }
+
+        .login-logo span {
+            background: linear-gradient(to right, rgb(22, 22, 176), rgb(61, 61, 61));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header h1 {
+            font-size: 26px;
+            color: rgb(255, 255, 255);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: rgb(200, 200, 200);
+            font-size: 15px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+
+      #rememberMe{
+        display: none;
+      }
+
+     
+
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: rgb(255, 255, 255);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i:first-of-type {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-with-icon input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border-radius: 8px;
+            border: 1px solid rgba(181, 181, 181, 0.2);
+            font-size: 15px;
+            background:transparent;
+            transition: var(--transition);
+            color: rgb(240, 240, 240);
+        }
+
+        .input-with-icon input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(142, 142, 142, 0.12);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group label{
+            color: rgb(255, 255, 255);
+            font-size: 40px;
+        }
+
+      
+
+        
+        .login-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#login-lock-icon{
+    color: blue;
+}
+
+#login-icon{
+    font-size: 28px;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(58, 134, 255, 0.3);
+}
+
+.login-btn:active{
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* 
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+} */
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-footer p {
+            color: rgb(180, 180, 180);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .login-footer strong {
+            color: rgb(220, 220, 220);
+        }
+
+        /* Error Message Styles */
+        .error-message-paragraph {
+            background-color: rgba(239, 71, 111, 0.1);
+            color: #ff6b6b;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 0.5em;
+            display: none;
+            animation: shake 0.5s;
+        }
+
+        .display-error-message {
+            display: block !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

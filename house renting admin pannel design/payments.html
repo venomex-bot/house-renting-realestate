@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealEstatePro | Payment Processing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add to your existing :root variables */
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #8338ec;
+            --success-color: #06d6a0;
+            --warning-color: #ffd166;
+            --danger-color: #ef476f;
+            --dark-color: #1a1a2e;
+            --light-color: #f8f9fa;
+            --gray-color: #8d99ae;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+            --gold-color: #FFD700;
+            --silver-color: #C0C0C0;
+            --bronze-color: #CD7F32;
+        }
+
+        /* Payment Section Styles */
+        .content-section#paymentsSection {
+            display: none;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .payment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .payment-card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .payment-card-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .payment-icon {
+            font-size: 32px;
+            opacity: 0.9;
+        }
+
+        .payment-card-body {
+            padding: 30px;
+        }
+
+        /* Payment Form Styles */
+        .payment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group label i {
+            color: var(--primary-color);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 15px;
+            border: 2px solid #eaeaea;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.15);
+        }
+
+        .form-group input.error {
+            border-color: var(--danger-color);
+        }
+
+        .card-input-container {
+            position: relative;
+        }
+
+        .card-icons {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 26px;
+            background: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e0e0e0;
+            color: #555;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card-icon.visa {
+            color: #1A1F71;
+        }
+
+        .card-icon.mastercard {
+            color: #EB001B;
+        }
+
+        .card-icon.amex {
+            color: #2E77BC;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-pay {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-cancel {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #e0e0e0;
+            padding: 18px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+        /* Payment Summary */
+        .payment-summary {
+            border: 2px solid #f0f0f0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .summary-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .summary-header h4 {
+            margin: 0;
+            color: var(--dark-color);
+            font-size: 18px;
+        }
+
+        .summary-body {
+            padding: 0;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .summary-total {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-label {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        .total-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8fff8;
+            border-radius: 8px;
+            border: 1px solid #d4edda;
+            margin-top: 20px;
+        }
+
+        .security-badge i {
+            color: var(--success-color);
+            font-size: 24px;
+        }
+
+        .security-text h5 {
+            margin: 0 0 5px 0;
+            color: var(--success-color);
+            font-size: 16px;
+        }
+
+        .security-text p {
+            margin: 0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Recent Transactions */
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .transactions-table th {
+            text-align: left;
+            padding: 18px 15px;
+            background: #f8f9fa;
+            color: var(--dark-color);
+            font-weight: 600;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .transactions-table td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .transactions-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-success {
+            background: rgba(6, 214, 160, 0.15);
+            color: var(--success-color);
+        }
+
+        .status-pending {
+            background: rgba(255, 209, 102, 0.15);
+            color: #e6a700;
+        }
+
+        .status-failed {
+            background: rgba(239, 71, 111, 0.15);
+            color: var(--danger-color);
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .payment-method-icon {
+            width: 40px;
+            height: 30px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 18px;
+        }
+
+        /* Payment Plans */
+        .payment-plans {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .payment-plans {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .payment-plans {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: var(--border-radius);
+            border: 2px solid #eaeaea;
+            padding: 30px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .plan-card.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, #f8fbff, #f0f7ff);
+        }
+
+        .plan-badge {
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 30px;
+            transform: rotate(45deg);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .plan-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+        }
+
+        .plan-card.basic .plan-icon {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+
+        .plan-card.pro .plan-icon {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--primary-color);
+        }
+
+        .plan-card.enterprise .plan-icon {
+            background: rgba(131, 56, 236, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .plan-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .plan-price {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .plan-card.basic .plan-price {
+            color: #6c757d;
+        }
+
+        .plan-card.pro .plan-price {
+            color: var(--primary-color);
+        }
+
+        .plan-card.enterprise .plan-price {
+            color: var(--secondary-color);
+        }
+
+        .plan-period {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .plan-features {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .plan-features li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-features li i {
+            color: var(--success-color);
+        }
+
+        .plan-features li.disabled {
+            color: #999;
+        }
+
+        .plan-features li.disabled i {
+            color: #ccc;
+        }
+
+        /* Loading Animation for Payment Processing */
+        .payment-loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .payment-loading.show {
+            display: flex;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Payment Success Modal */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--success-color), #0ce6b0);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .modal-header i {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .modal-body p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .modal-receipt {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .modal-receipt div {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-receipt div:last-child {
+            border-bottom: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        .btn-download {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #2a75ff;
+        }
+
+        .btn-close-modal {
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .btn-close-modal:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <!-- Add to your admin panel content area -->
+    <div class="content-section" id="paymentsSection">
+        <div class="content-header">
+            <div>
+                <h2 class="content-title">Payment Processing</h2>
+                <p class="content-subtitle">Process payments, view transactions, and manage billing</p>
+            </div>
+            <button class="btn btn-primary" id="exportPayments">
+                <i class="fas fa-file-export"></i> Export Transactions
+            </button>
+        </div>
+
+        <div class="payment-grid">
+            <!-- Payment Form Card -->
+            <div class="payment-card">
+                <div class="payment-card-header">
+                    <h3><i class="fas fa-credit-card"></i> Process Payment</h3>
+                    <div class="payment-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <div class="payment-card-body">
+                    <form class="payment-form" id="paymentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cardName"><i class="fas fa-user"></i> Cardholder Name</label>
+                                <input type="text" id="cardName" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cardNumber"><i class="fas fa-credit-card"></i> Card Number</label>
+                                <div class="card-input-container">
+                                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                                    <div class="card-icons">
+                                        <div class="card-icon visa">VISA</div>
+                                        <div class="card-icon mastercard">MC</div>
+                                        <div class="card-icon amex">AMEX</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiryDate"><i class="fas fa-calendar-alt"></i> Expiry Date</label>
+                                <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv"><i class="fas fa-lock"></i> CVV Code</label>
+                                <input type="text" id="cvv" placeholder="123" maxlength="4" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount"><i class="fas fa-dollar-sign"></i> Amount (USD)</label>
+                            <input type="number" id="amount" placeholder="500.00" min="1" step="0.01" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="property"><i class="fas fa-home"></i> Property</label>
+                            <select id="property" required>
+                                <option value="">Select a property</option>
+                                <option value="prop-001">123 Main St - Luxury Villa</option>
+                                <option value="prop-002">456 Oak Ave - Modern Apartment</option>
+                                <option value="prop-003">789 Pine Rd - Beach House</option>
+                                <option value="prop-004">321 Elm Blvd - Townhouse</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="client"><i class="fas fa-user-tie"></i> Client</label>
+                            <select id="client" required>
+                                <option value="">Select a client</option>
+                                <option value="client-001">John Smith</option>
+                                <option value="client-002">Emma Johnson</option>
+                                <option value="client-003">Michael Brown</option>
+                                <option value="client-004">Sarah Davis</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description"><i class="fas fa-file-alt"></i> Payment Description</label>
+                            <input type="text" id="description" placeholder="Monthly rent, Security deposit, etc.">
+                        </div>
+
+                        <div class="security-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            <div class="security-text">
+                                <h5>Secure Payment</h5>
+                                <p>Your payment is encrypted and secure. We never store your card details.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-pay" id="processPayment">
+                                <i class="fas fa-lock"></i> Process Payment - $<span id="displayAmount">0.00</span>
+                            </button>
+                            <button type="button" class="btn-cancel" id="cancelPayment">
+                                Cancel
+                            </button>
+                        </div>
+
+                        <div class="payment-loading" id="paymentLoading">
+                            <div class="loader"></div>
+                            <h3>Processing Payment</h3>
+                            <p>Please wait while we securely process your payment...</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Payment Summary Card -->
+            <div class="payment-card">
+                <div class="payment-card-header">
+                    <h3><i class="fas fa-receipt"></i> Payment Summary</h3>
+                    <div class="payment-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+                <div class="payment-card-body">
+                    <div class="payment-summary">
+                        <div class="summary-header">
+                            <h4>Transaction Details</h4>
+                        </div>
+                        <div class="summary-body">
+                            <div class="summary-item">
+                                <span class="summary-label">Property</span>
+                                <span class="summary-value" id="summaryProperty">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Client</span>
+                                <span class="summary-value" id="summaryClient">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Payment Type</span>
+                                <span class="summary-value" id="summaryType">One-time Payment</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Description</span>
+                                <span class="summary-value" id="summaryDescription">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Subtotal</span>
+                                <span class="summary-value" id="summarySubtotal">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Processing Fee (2.9%)</span>
+                                <span class="summary-value" id="summaryFee">$0.00</span>
+                            </div>
+                            <div class="summary-total">
+                                <span class="total-label">Total Amount</span>
+                                <span class="total-value" id="summaryTotal">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <h4 style="margin-bottom: 15px;">Recent Transactions</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentTransactions">
+                                    <!-- Transactions will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Plans -->
+        <div class="payment-card" style="margin-bottom: 40px;">
+            <div class="payment-card-header">
+                <h3><i class="fas fa-crown"></i> Subscription Plans</h3>
+                <div class="payment-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+            </div>
+            <div class="payment-card-body">
+                <p class="section-description">Upgrade your RealEstatePro account with one of our premium plans to unlock advanced features.</p>
+                
+                <div class="payment-plans">
+                    <!-- Basic Plan -->
+                    <div class="plan-card basic" data-plan="basic">
+                        <div class="plan-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h3 class="plan-name">Basic</h3>
+                        <div class="plan-price">$49<span style="font-size: 16px;">/month</span></div>
+                        <div class="plan-period">Billed monthly</div>
+                        
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> Up to 50 properties</li>
+                            <li><i class="fas fa-check"></i> Basic analytics</li>
+                            <li><i class="fas fa-check"></i> Email support</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Advanced reporting</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Priority support</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Custom branding</li>
+                        </ul>
+                        
+                        <button class="btn btn-secondary" style="width: 100%;" data-plan-select="basic">
+                            Select Plan
+                        </button>
+                    </div>
+                    
+                    <!-- Pro Plan (Recommended) -->
+                    <div class="plan-card pro selected" data-plan="pro">
+                        <div class="plan-badge">RECOMMENDED</div>
+                        <div class="plan-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 class="plan-name">Professional</h3>
+                        <div class="plan-price">$99<span style="font-size: 16px;">/month</span></div>
+                        <div class="plan-period">Billed monthly (Save 20% with annual)</div>
+                        
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> Up to 500 properties</li>
+                            <li><i class="fas fa-check"></i> Advanced analytics</li>
+                            <li><i class="fas fa-check"></i> Priority email & chat support</li>
+                            <li><i class="fas fa-check"></i> Custom reports</li>
+                            <li><i class="fas fa-check"></i> API access</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Custom branding</li>
+                        </ul>
+                        
+                        <button class="btn btn-primary" style="width: 100%;" data-plan-select="pro">
+                            Current Plan
+                        </button>
+                    </div>
+                    
+                    <!-- Enterprise Plan -->
+                    <div class="plan-card enterprise" data-plan="enterprise">
+                        <div class="plan-icon">
+                            <i class="fas fa-city"></i>
+                        </div>
+                        <h3 class="plan-name">Enterprise</h3>
+                        <div class="plan-price">$199<span style="font-size: 16px;">/month</span></div>
+                        <div class="plan-period">Billed annually</div>
+                        
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> Unlimited properties</li>
+                            <li><i class="fas fa-check"></i> Advanced analytics & AI insights</li>
+                            <li><i class="fas fa-check"></i> 24/7 phone support</li>
+                            <li><i class="fas fa-check"></i> Custom reporting dashboard</li>
+                            <li><i class="fas fa-check"></i> Full API access</li>
+                            <li><i class="fas fa-check"></i> White-label & custom branding</li>
+                        </ul>
+                        
+                        <button class="btn btn-secondary" style="width: 100%;" data-plan-select="enterprise">
+                            Select Plan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-check-circle"></i>
+                <h3>Payment Successful!</h3>
+            </div>
+            <div class="modal-body">
+                <p>Your payment has been processed successfully. A receipt has been sent to your email.</p>
+                
+                <div class="modal-receipt">
+                    <div>
+                        <span>Transaction ID:</span>
+                        <span id="receiptId">TXN-738291</span>
+                    </div>
+                    <div>
+                        <span>Date:</span>
+                        <span id="receiptDate">Nov 15, 2023</span>
+                    </div>
+                    <div>
+                        <span>Amount:</span>
+                        <span id="receiptAmount">$0.00</span>
+                    </div>
+                    <div>
+                        <span>Status:</span>
+                        <span style="color: var(--success-color); font-weight: 600;">Completed</span>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-download" id="downloadReceipt">
+                        <i class="fas fa-download"></i> Download Receipt
+                    </button>
+                    <button class="btn-close-modal" id="closeModal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Payment Page JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize payment page
+            initPaymentPage();
+        });
+
+        function initPaymentPage() {
+            // DOM Elements
+            const paymentForm = document.getElementById('paymentForm');
+            const cardNumber = document.getElementById('cardNumber');
+            const expiryDate = document.getElementById('expiryDate');
+            const cvv = document.getElementById('cvv');
+            const amount = document.getElementById('amount');
+            const property = document.getElementById('property');
+            const client = document.getElementById('client');
+            const description = document.getElementById('description');
+            const processPaymentBtn = document.getElementById('processPayment');
+            const cancelPaymentBtn = document.getElementById('cancelPayment');
+            const paymentLoading = document.getElementById('paymentLoading');
+            const paymentModal = document.getElementById('paymentModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const downloadReceiptBtn = document.getElementById('downloadReceipt');
+            const exportPaymentsBtn = document.getElementById('exportPayments');
+            
+            // Summary elements
+            const summaryProperty = document.getElementById('summaryProperty');
+            const summaryClient = document.getElementById('summaryClient');
+            const summaryDescription = document.getElementById('summaryDescription');
+            const summarySubtotal = document.getElementById('summarySubtotal');
+            const summaryFee = document.getElementById('summaryFee');
+            const summaryTotal = document.getElementById('summaryTotal');
+            const displayAmount = document.getElementById('displayAmount');
+            
+            // Recent transactions container
+            const recentTransactions = document.getElementById('recentTransactions');
+            
+            // Sample recent transactions data
+            const sampleTransactions = [
+                { date: 'Nov 15, 2023', amount: '$1,500.00', status: 'success' },
+                { date: 'Nov 10, 2023', amount: '$2,800.00', status: 'success' },
+                { date: 'Nov 5, 2023', amount: '$850.00', status: 'pending' },
+                { date: 'Oct 28, 2023', amount: '$3,200.00', status: 'success' },
+                { date: 'Oct 15, 2023', amount: '$1,200.00', status: 'failed' }
+            ];
+            
+            // Initialize the page
+            populateRecentTransactions();
+            updatePaymentSummary();
+            
+            // Event Listeners
+            paymentForm.addEventListener('submit', handlePaymentSubmit);
+            cancelPaymentBtn.addEventListener('click', resetPaymentForm);
+            closeModalBtn.addEventListener('click', closePaymentModal);
+            downloadReceiptBtn.addEventListener('click', downloadReceipt);
+            exportPaymentsBtn.addEventListener('click', exportTransactions);
+            
+            // Form input listeners
+            cardNumber.addEventListener('input', formatCardNumber);
+            expiryDate.addEventListener('input', formatExpiryDate);
+            cvv.addEventListener('input', formatCVV);
+            amount.addEventListener('input', updatePaymentSummary);
+            property.addEventListener('change', updatePaymentSummary);
+            client.addEventListener('change', updatePaymentSummary);
+            description.addEventListener('input', updatePaymentSummary);
+            
+            // Plan selection
+            document.querySelectorAll('[data-plan-select]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const plan = this.getAttribute('data-plan-select');
+                    selectPlan(plan);
+                });
+            });
+            
+            // Functions
+            function formatCardNumber(e) {
+                let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                let formatted = '';
+                
+                for (let i = 0; i < value.length; i++) {
+                    if (i > 0 && i % 4 === 0) {
+                        formatted += ' ';
+                    }
+                    formatted += value[i];
+                }
+                
+                e.target.value = formatted.substring(0, 19);
+                
+                // Detect card type
+                const firstTwo = value.substring(0, 2);
+                const visa = document.querySelector('.card-icon.visa');
+                const mastercard = document.querySelector('.card-icon.mastercard');
+                const amex = document.querySelector('.card-icon.amex');
+                
+                // Reset all
+                visa.style.opacity = '0.5';
+                mastercard.style.opacity = '0.5';
+                amex.style.opacity = '0.5';
+                
+                // Detect card type
+                if (value.startsWith('4')) {
+                    visa.style.opacity = '1';
+                } else if (value.startsWith('5')) {
+                    mastercard.style.opacity = '1';
+                } else if (value.startsWith('34') || value.startsWith('37')) {
+                    amex.style.opacity = '1';
+                }
+            }
+            
+            function formatExpiryDate(e) {
+                let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2);
+                }
+                
+                e.target.value = value.substring(0, 5);
+            }
+            
+            function formatCVV(e) {
+                let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                e.target.value = value.substring(0, 4);
+            }
+            
+            function updatePaymentSummary() {
+                const amountValue = parseFloat(amount.value) || 0;
+                const fee = amountValue * 0.029;
+                const total = amountValue + fee;
+                
+                // Update summary values
+                summarySubtotal.textContent = `$${amountValue.toFixed(2)}`;
+                summaryFee.textContent = `$${fee.toFixed(2)}`;
+                summaryTotal.textContent = `$${total.toFixed(2)}`;
+                displayAmount.textContent = total.toFixed(2);
+                
+                // Update property and client if selected
+                if (property.value) {
+                    const propertyText = property.options[property.selectedIndex].text;
+                    summaryProperty.textContent = propertyText.split(' - ')[1];
+                }
+                
+                if (client.value) {
+                    const clientText = client.options[client.selectedIndex].text;
+                    summaryClient.textContent = clientText;
+                }
+                
+                summaryDescription.textContent = description.value || '-';
+            }
+            
+            function populateRecentTransactions() {
+                recentTransactions.innerHTML = '';
+                
+                sampleTransactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    
+                    let statusBadge;
+                    if (transaction.status === 'success') {
+                        statusBadge = `<span class="status-badge status-success">Completed</span>`;
+                    } else if (transaction.status === 'pending') {
+                        statusBadge = `<span class="status-badge status-pending">Pending</span>`;
+                    } else {
+                        statusBadge = `<span class="status-badge status-failed">Failed</span>`;
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${transaction.date}</td>
+                        <td style="font-weight: 600;">${transaction.amount}</td>
+                        <td>${statusBadge}</td>
+                    `;
+                    
+                    recentTransactions.appendChild(row);
+                });
+            }
+            
+            function handlePaymentSubmit(e) {
+                e.preventDefault();
+                
+                // Validate form
+                if (!validatePaymentForm()) {
+                    return;
+                }
+                
+                // Show loading animation
+                processPaymentBtn.style.display = 'none';
+                paymentLoading.classList.add('show');
+                
+                // Simulate payment processing
+                setTimeout(() => {
+                    // Generate random transaction ID
+                    const transactionId = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
+                    const date = new Date().toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                    });
+                    
+                    // Update receipt in modal
+                    document.getElementById('receiptId').textContent = transactionId;
+                    document.getElementById('receiptDate').textContent = date;
+                    document.getElementById('receiptAmount').textContent = summaryTotal.textContent;
+                    
+                    // Hide loading, show success modal
+                    paymentLoading.classList.remove('show');
+                    processPaymentBtn.style.display = 'flex';
+                    paymentModal.classList.add('show');
+                    
+                    // Add to recent transactions
+                    addNewTransaction(date, summaryTotal.textContent);
+                    
+                    // Reset form
+                    resetPaymentForm();
+                }, 2000);
+            }
+            
+            function validatePaymentForm() {
+                let isValid = true;
+                
+                // Reset errors
+                document.querySelectorAll('input').forEach(input => {
+                    input.classList.remove('error');
+                });
+                
+                // Validate card number (basic validation)
+                if (!cardNumber.value || cardNumber.value.replace(/\s/g, '').length < 16) {
+                    cardNumber.classList.add('error');
+                    isValid = false;
+                }
+                
+                // Validate expiry date
+                if (!expiryDate.value || !/^\d{2}\/\d{2}$/.test(expiryDate.value)) {
+                    expiryDate.classList.add('error');
+                    isValid = false;
+                }
+                
+                // Validate CVV
+                if (!cvv.value || cvv.value.length < 3) {
+                    cvv.classList.add('error');
+                    isValid = false;
+                }
+                
+                // Validate amount
+                if (!amount.value || parseFloat(amount.value) <= 0) {
+                    amount.classList.add('error');
+                    isValid = false;
+                }
+                
+                // Validate property
+                if (!property.value) {
+                    property.classList.add('error');
+                    isValid = false;
+                }
+                
+                // Validate client
+                if (!client.value) {
+                    client.classList.add('error');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    showToast('Validation Error', 'Please fill in all required fields correctly.', 'error');
+                }
+                
+                return isValid;
+            }
+            
+            function resetPaymentForm() {
+                paymentForm.reset();
+                updatePaymentSummary();
+                
+                // Reset card icons opacity
+                document.querySelectorAll('.card-icon').forEach(icon => {
+                    icon.style.opacity = '0.5';
+                });
+            }
+            
+            function closePaymentModal() {
+                paymentModal.classList.remove('show');
+            }
+            
+            function downloadReceipt() {
+                showToast('Receipt Downloaded', 'Payment receipt has been downloaded as PDF.', 'success');
+                closePaymentModal();
+            }
+            
+            function exportTransactions() {
+                showToast('Export Started', 'Transaction data is being exported to CSV.', 'success');
+            }
+            
+            function addNewTransaction(date, amount) {
+                // Add to the beginning of the table
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${date}</td>
+                    <td style="font-weight: 600;">${amount}</td>
+                    <td><span class="status-badge status-success">Completed</span></td>
+                `;
+                
+                recentTransactions.insertBefore(row, recentTransactions.firstChild);
+                
+                // Limit to 5 rows
+                if (recentTransactions.children.length > 5) {
+                    recentTransactions.removeChild(recentTransactions.lastChild);
+                }
+            }
+            
+            function selectPlan(plan) {
+                // Update UI to show selected plan
+                document.querySelectorAll('.plan-card').forEach(card => {
+                    card.classList.remove('selected');
+                    const button = card.querySelector('button');
+                    
+                    if (card.getAttribute('data-plan') === plan) {
+                        card.classList.add('selected');
+                        button.textContent = 'Current Plan';
+                        button.className = 'btn btn-primary';
+                        button.style.width = '100%';
+                    } else {
+                        button.textContent = 'Select Plan';
+                        button.className = 'btn btn-secondary';
+                        button.style.width = '100%';
+                    }
+                });
+                
+                showToast('Plan Selected', `You've selected the ${plan.toUpperCase()} plan.`, 'success');
+                
+                // In a real app, you would make an API call to update the subscription
+            }
+            
+            // Toast notification function (reuse from existing code)
+            function showToast(title, message, type = 'success') {
+                // This function should already exist in your admin panel JS
+                // If not, you'll need to implement it
+                console.log(`Toast: ${title} - ${message}`);
+                
+                // For now, we'll use a simple alert
+                alert(`${title}: ${message}`);
+            }
+        }
+    </script>
+</body>
+</html>

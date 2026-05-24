@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="form-group">
+    <label>Country</label>
+    <select id="country" class="form-control" required>
+        <option value="">Select Country</option>
+        <option value="nigeria">Nigeria</option>
+        <option value="usa">United States</option>
+        <option value="china">China</option>
+        <option value="uk">United Kingdom</option>
+        <option value="canada">Canada</option>
+        <option value="australia">Australia</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Location/City</label>
+    <input type="text" id="propertyLocation" class="form-control" required placeholder="e.g., Lagos, NG">
+</div>
+
+<div class="form-group">
+    <label>Size</label>
+    <input type="number" id="propertySize" class="form-control" required placeholder="e.g., 1500">
+</div>
+
+<div class="form-group">
+    <label>Price</label>
+    <input type="number" id="propertyPrice" class="form-control" required placeholder="e.g., 250000">
+</div>
+
+<script>
+
+// Country-specific configurations
+const countryConfigs = {
+    nigeria: {
+        currency: '₦',
+        currencyCode: 'NGN',
+        sizeUnit: 'sqm',
+        sizeLabel: 'Square Meters (sqm)',
+        pricePlaceholder: 'e.g., 15000000',
+        sizePlaceholder: 'e.g., 120',
+        locationPlaceholder: 'e.g., Lagos, Abuja, Port Harcourt',
+        dateFormat: 'DD/MM/YYYY',
+        phonePrefix: '+234'
+    },
+    usa: {
+        currency: '$',
+        currencyCode: 'USD',
+        sizeUnit: 'sqft',
+        sizeLabel: 'Square Feet (sqft)',
+        pricePlaceholder: 'e.g., 250000',
+        sizePlaceholder: 'e.g., 1500',
+        locationPlaceholder: 'e.g., New York, Los Angeles, Chicago',
+        dateFormat: 'MM/DD/YYYY',
+        phonePrefix: '+1'
+    },
+    china: {
+        currency: '¥',
+        currencyCode: 'CNY',
+        sizeUnit: 'sqm',
+        sizeLabel: 'Square Meters (sqm)',
+        pricePlaceholder: 'e.g., 1500000',
+        sizePlaceholder: 'e.g., 100',
+        locationPlaceholder: 'e.g., Beijing, Shanghai, Guangzhou',
+        dateFormat: 'YYYY/MM/DD',
+        phonePrefix: '+86'
+    },
+    uk: {
+        currency: '£',
+        currencyCode: 'GBP',
+        sizeUnit: 'sqft',
+        sizeLabel: 'Square Feet (sqft)',
+        pricePlaceholder: 'e.g., 300000',
+        sizePlaceholder: 'e.g., 900',
+        locationPlaceholder: 'e.g., London, Manchester, Birmingham',
+        dateFormat: 'DD/MM/YYYY',
+        phonePrefix: '+44'
+    },
+    canada: {
+        currency: 'C$',
+        currencyCode: 'CAD',
+        sizeUnit: 'sqft',
+        sizeLabel: 'Square Feet (sqft)',
+        pricePlaceholder: 'e.g., 400000',
+        sizePlaceholder: 'e.g., 1200',
+        locationPlaceholder: 'e.g., Toronto, Vancouver, Montreal',
+        dateFormat: 'YYYY-MM-DD',
+        phonePrefix: '+1'
+    },
+    australia: {
+        currency: 'A$',
+        currencyCode: 'AUD',
+        sizeUnit: 'sqm',
+        sizeLabel: 'Square Meters (sqm)',
+        pricePlaceholder: 'e.g., 500000',
+        sizePlaceholder: 'e.g., 150',
+        locationPlaceholder: 'e.g., Sydney, Melbourne, Brisbane',
+        dateFormat: 'DD/MM/YYYY',
+        phonePrefix: '+61'
+    }
+};
+
+// Function to update all placeholders based on selected country
+function updatePlaceholdersByCountry() {
+    const countrySelect = document.getElementById('country');
+    const selectedCountry = countrySelect.value;
+    
+    if (!selectedCountry) {
+        // Default placeholders when no country selected
+        document.getElementById('propertyLocation').placeholder = 'e.g., New York, NY';
+        document.getElementById('propertySize').placeholder = 'e.g., 1500';
+        document.getElementById('propertyPrice').placeholder = 'e.g., 250000';
+        document.querySelector('label[for="propertySize"]').innerHTML = 'Size';
+        return;
+    }
+    
+    const config = countryConfigs[selectedCountry];
+    
+    if (config) {
+        // Update location placeholder
+        const locationInput = document.getElementById('propertyLocation');
+        locationInput.placeholder = config.locationPlaceholder;
+        
+        // Update size label and placeholder
+        const sizeLabel = document.querySelector('label[for="propertySize"]');
+        sizeLabel.innerHTML = `Size (${config.sizeUnit})`;
+        
+        const sizeInput = document.getElementById('propertySize');
+        sizeInput.placeholder = config.sizePlaceholder;
+        sizeInput.step = selectedCountry === 'china' || selectedCountry === 'nigeria' ? '1' : '0.01';
+        
+        // Update price placeholder
+        const priceInput = document.getElementById('propertyPrice');
+        priceInput.placeholder = `${config.pricePlaceholder} (${config.currency})`;
+        
+        // Optional: Add currency symbol display
+        const priceLabel = document.querySelector('label[for="propertyPrice"]');
+        priceLabel.innerHTML = `Price (${config.currency})`;
+        
+        // Update bedroom/bathroom placeholders (these are universal but can be customized)
+        const bedroomsInput = document.getElementById('propertyBedrooms');
+        if (bedroomsInput) {
+            bedroomsInput.placeholder = selectedCountry === 'china' ? 'e.g., 3 卧室' : 'e.g., 3 bedrooms';
+        }
+        
+        const bathroomsInput = document.getElementById('propertyBathrooms');
+        if (bathroomsInput) {
+            bathroomsInput.placeholder = selectedCountry === 'china' ? 'e.g., 2 浴室' : 'e.g., 2 bathrooms';
+        }
+    }
+}
+
+// Function to format numbers based on country
+function formatNumberByCountry(value, country) {
+    const config = countryConfigs[country];
+    if (!config) return value;
+    
+    // Different number formatting for different countries
+    if (country === 'usa' || country === 'uk') {
+        return new Intl.NumberFormat('en-US').format(value);
+    } else if (country === 'china') {
+        return new Intl.NumberFormat('zh-CN').format(value);
+    } else if (country === 'nigeria') {
+        return new Intl.NumberFormat('en-NG').format(value);
+    }
+    return new Intl.NumberFormat().format(value);
+}
+
+// Function to get currency symbol for display
+function getCurrencySymbol(country) {
+    const config = countryConfigs[country];
+    return config ? config.currency : '$';
+}
+
+// Function to convert size units (optional - for consistency)
+function convertSizeUnits(value, fromCountry, toCountry) {
+    const fromConfig = countryConfigs[fromCountry];
+    const toConfig = countryConfigs[toCountry];
+    
+    if (!fromConfig || !toConfig) return value;
+    
+    // Convert between sqm and sqft (1 sqm = 10.764 sqft)
+    if (fromConfig.sizeUnit === 'sqm' && toConfig.sizeUnit === 'sqft') {
+        return (value * 10.764).toFixed(2);
+    } else if (fromConfig.sizeUnit === 'sqft' && toConfig.sizeUnit === 'sqm') {
+        return (value / 10.764).toFixed(2);
+    }
+    return value;
+}
+
+// Event listener for country change
+document.getElementById('country').addEventListener('change', function() {
+    updatePlaceholdersByCountry();
+    
+    // Optional: Convert existing values if needed
+    const sizeInput = document.getElementById('propertySize');
+    if (sizeInput.value) {
+        // You could add conversion logic here
+        console.log('Size unit changed - consider converting values');
+    }
+});
+
+// Initialize placeholders on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updatePlaceholdersByCountry();
+    
+    // Add real-time price formatting
+    const priceInput = document.getElementById('propertyPrice');
+    if (priceInput) {
+        priceInput.addEventListener('blur', function() {
+            const country = document.getElementById('country').value;
+            if (country && this.value) {
+                const formatted = formatNumberByCountry(this.value, country);
+                console.log(`Formatted price: ${getCurrencySymbol(country)} ${formatted}`);
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>
